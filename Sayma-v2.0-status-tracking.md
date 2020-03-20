@@ -1,6 +1,6 @@
 | Serial number      | Modifications                                                | Notes      |
 | ------------------ | ------------------------------------------------------------ | ---------- |
-| 1907180PW0008A0101 | Switched R156 to 43k ( #104 @ RTM) | Sent to SB |
+| 1907180PW0008A0101 | Switched R156 to 43k ( #104 @ RTM) | Sent to SB <br /> One DAC doesn't work |
 | 1907180PW0008A0102 | Switched R156 to 43k ( #104 @ RTM) |  |
 | 1907180PW0008A0103 |  |  |
 | 1907180PW0008A0104 |  |  |
