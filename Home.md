@@ -1,3 +1,5 @@
+Serial Numbers and PCB modifications post manufacture are [here](https://github.com/sinara-hw/Sayma_RTM/wiki/PCB-Modifications-and-Serial-Numbers). 
+
 # Sayma Smart Arbitrary Waveform Generator 
 
 Sayma is a smart arbitrary waveform generator, providing 8 channels of 1.2 GSPS 16-bit DACs (2.4 GHz DAC clock) and 125 MSPS 16-bit ADCs. It consists of an AMC, providing the high-speed digital logic, and a RTM, holding the data converters and analog components.
