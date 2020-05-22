@@ -1,33 +1,11 @@
-Serial Numbers and PCB modifications post manufacture are [here](https://github.com/sinara-hw/Sayma_RTM/wiki/PCB-Modifications-and-Serial-Numbers). 
+Sayma is a Smart Arbitrary Waveform Generator providing 8 channels of [AD9154](https://www.analog.com/en/products/ad9154.html) 16-bit DACs running at up to 1.2GSPS (2.4GHz max DAC clock with 2x interpolation). It consists of a MicroTCA (uTCA) AMC providing the high-speed digital logic and a RTM holding the data converters and analog front ends. For maximum flexibility, the analog front ends (including optional ADCs) are provided by plug-in modules (FMC form factor), such as [BaseMod](https://github.com/sinara-hw/BaseMod).
 
-# Sayma Smart Arbitrary Waveform Generator 
+## Using Sayma With ARTIQ
 
-Sayma is a smart arbitrary waveform generator, providing 8 channels of 1.2 GSPS 16-bit DACs (2.4 GHz DAC clock) and 125 MSPS 16-bit ADCs. It consists of an AMC, providing the high-speed digital logic, and a RTM, holding the data converters and analog components.
+While Sayma can can operate as the [ARTIQ](https://github.com/m-labs/artiq) core device, it is typically used as a DRTIO satellite with either [Kasli](https://github.com/sinara-hw/kasli) (via optical fibre) or [Metlino](https://github.com/sinara-hw/Metlino) (via a uTCA rack backplane or optical fibre) acting as the core device. Mounting options include uTCA racks, such as the [NAT Native R9](https://www.nateurope.com/products/NATIVE-R9.html), or low-cost [single-unit enclosures](https://github.com/elhep/MicroTCA-chassis/).
 
+Sayma is flashed as usual using `artiq_flash`. Only the AMC FPGA needs to be flashed as the AMC programs the RTM FPGA at each boot.
 
-# Features
+## V2.0 Production
 
-* May be used in a uTCA rack or stand-alone operation with fibre-based DRTIO link
-* Analog input and output front-ends provided by plug-in [analog front-end modules](SaymaAFE) (eg BaseMod) for maximum flexibility.
-* Extremely flexible [clocking options](SinaraClocking)
-* Flexible feedback to SAWG parameters planned. Specification [here](Servo).
-
-## Key RTM Components
-* **DAC**: AD9154 4-channel high-speed data converter 
-    * data rate is 1.2 GS/s at 16-bit
-    * clock is up to 2.4 GHz (1x, 2x, 4x and 8x interpolating modes)
-    * supports mix-mode to emphasize power in 3rd Nyquist Zone
-    * interface is 8-lane JESD204B (subclass 1)
-    * power consumption is 2.11 W
-    * each Sayma has 2 AD9154 
-
-* **clock generation**: (summarized [here](SinaraClocking))
-    * Sayma has several distinct clock domains
-        * DAC, JESB204B output clock
-        * LO for analog mezzanines
-    * These clocks may be generated using a low phase noise [Clock Mezzanine](ClockMezzanines) PCB. 
-* **clock distribution** 
-    * HMC830 SPI fractional-N PLL
-
-v1.0 of the Sayma RTM board
-![v1.0](https://raw.githubusercontent.com/wiki/sinara-hw/meta/images/Sayma%20rtm%20top%20with%20moodules.PNG)
+Serial Numbers and PCB modifications post manufacture are [here](PCB-Modifications-and-Serial-Numbers.md).
