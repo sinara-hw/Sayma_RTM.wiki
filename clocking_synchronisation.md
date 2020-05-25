@@ -25,22 +25,25 @@ Deterministic latency in JESD204B Class II DACs like the AD9154 is achieved usin
 
 Since it's challenging for an FPGA to generate a SYSREF signal with the required jitter and phase control, we use the HMC7043 to generate SYSREF by dividing the DAC clock. Synchronisation is achieved using phase detectors on the RTM/AMC FPGAs and DACs combined with the tunable delays provided by the HMC7043. This process is a little involved because (a) the HMC7043 "fine" delay does not have enough range to fully align the low-frequency SYSREF signal on its own (the worst-case SYSREF timing variation is larger than the max HMC7043 analog delay) (b) limitations around the IO on the AMC Ultrascale FPGA make it inconvenient to implement a precise phase detector on the AMC FPGA.
 
-As a result of (a), we use two delay tuning methods on the HMC7043: "fine" (analog) delay with 25ps resolution; and "coarse" cycle-slip based delay with a resolution of 1/2 DAC clock cycle. We take advantage of the fact that the HMC7043 allows us to reset all dividers on the same DAC clock cycle (although we can't easily control *which* cycle that is) to ensure that the delays between different SYSREFs are fixed. We use the coarse delay in multi-slip mode to tune all SYSREF signals by the same amount, ensuring that aligning one SYSREF to the TSC aligns all SYSREFs.
+As a result of (a), we use two of the delay tuning methods provided by the HMC7043: "fine" (analog) delay with 25ps resolution; and "coarse" cycle-slip based delay with a resolution of one DAC clock cycle. We take advantage of the fact that the HMC7043 allows us to reset all dividers on the same DAC clock cycle (although we can't easily control *which* cycle that is) to ensure that the delays between different SYSREFs are fixed. We use the coarse delay in multi-slip mode to tune all SYSREF signals by the same amount, ensuring that aligning one SYSREF to the TSC aligns all SYSREFs.
 
-As a result of (b), we use three phase detectors in the FPGAs (the DACs provide an internal S/H validator for alignment):
-1. **AMC TSC counter**: `SysrefSampler` (defined in [artiq.gateware.jesd204_tools](https://github.com/m-labs/artiq/blob/master/artiq/gateware/jesd204_tools.py)) on the AMC FPGA. We measure the SYSREF/TSC delay by sampling SYSREF on the local RTIO clock and recording the value of the lowest bits of the TSC on each SYSREF edge.
+As a result of (b), we use three phase detectors in the FPGAs (we additionally use the DACs' synchronisation logic as a phase detector, see below):
+1. **AMC TSC counter**: `SysrefSampler` (defined in [artiq.gateware.jesd204_tools](https://github.com/m-labs/artiq/blob/master/artiq/gateware/jesd204_tools.py)) on the AMC FPGA. We measure the SYSREF/TSC delay by sampling SYSREF on the local RTIO clock and recording the value of the lowest bits of the TSC on each SYSREF edge. We define "alignment" as the condition where the LSB of the TSC are zero on all SYSREF rising edges.
 2. **AMC SERDES**: The SYSREF signal used in the TSC counter is oversampled using a SERDES to check that S/H conditions are met.
-2. **RTM [DDMTD](https://pdfs.semanticscholar.org/dee4/3e9745f8000c3c017909fece19b83a919bfa.pdf)**: provides fine phase measurements between SYSREF and the RTIO clock at the RTM FPGA. Used in combination with the AMC SERDES for S/H tuning.
+2. **RTM [DDMTD](https://pdfs.semanticscholar.org/dee4/3e9745f8000c3c017909fece19b83a919bfa.pdf)**: provides fine (better than one DAC clock cycle) phase measurements between SYSREF and the RTIO clock at the RTM FPGA. Used in combination with the AMC SERDES for S/H tuning.
 
 We proceed as follows:
 
-1. **S/H tuning at the AMC FPAG**:
-  - alignment: defined as the condition where the AMC SERDES does not report any S/H errors
+1. **SYSREF<>RTIO clock alignment**:
+  - target: the HMC7043 dividers used to generate SYSREF from the DAC clock can start with any of `f_DAC/f_rtio` phases relative to the RTIO clock. We want to make sure that the start up phase is always the same. Additionally, we want to make sure that this phase meets S/H timing at the TSC counter.
   - firmware implementation: `jdcg::jesd204sync::sysref_auto_rtio_align` (called from `jdcg::jesd204sync::sysref_auto_align`)
   - delay control: coarse delay
-  - phase detector: DDMTD combined with AMC SERDES. We sweep the delay through the S/H valid region, recording the DDMTD readings at each edge. The optimal delay is chosen to be in the middle of the valid region.
+  - phase detector: RTM DDMTD combined with AMC SERDES. We sweep the delay through the S/H valid region, recording the DDMTD readings at each edge. The optimal delay is chosen to be in the middle of the valid region.
+  - Since we tune the delay in steps of 1 DAC clock cycle and the DDMTD is accurate to (much) better than one DAC clock cycle, this ensures that the SYSREF <> RTIO clock phase relationship is constant across power cycles (although, this does not fix the timing of SYSREF relative to the TSC, see below).
+  - Since the DAC clock frequency is much higher than the RTIO clock frequency, we do not need to use the analog delay to ensure that S/H is met at the TSC counter.
   - to ensure reproducibility between power cycles, the optimal phase is saved into/loaded from the configuration EEPROM.
-2. **SYSREF/TSC alignment**:
+  - NB the AMC SERDES might be accurate enough for this alignment without the DDMTD as we can likely measure the edges with a precision of better than 1 DAC clock cycle. However, the DDMTD is useful as it gives much better diagnostics.
+2. **SYSREF<>TSC alignment**:
   - alignment: defined as the condition where all SYSREF edges (sampled from the AMC RTIO clock) occur when the LSB of the TSC are 0 (i.e. the fictional "first" edge of SYSREF occurred when the TSC was at 0).
   - firmware implementation in `jdcg::jesd204sync::sysref_rtio_align` (called by `jdcg::jesd204sync::sysref_auto_rtio_align`)
   - delay control: HMC7043 "coarse" delay
@@ -49,7 +52,7 @@ We proceed as follows:
 3. **S/H tuning at the DAC**:
   - alignment: defined as the DAC not reporting any S/H violations
   - firmware implementation: `jdcg::jesd204sync::sysref_dac_align` (called from `jdcg::jesd204sync::sysref_auto_align`)
-  - phase detector: the DACs can report whether they have resynchronised due to the SYSREF input. By monitoring this while sweeping the SYSREF delay we can determine where the edges of the DAC clock are relative to SYSREF (each time we move from one edge to another the DAC reports a realignment). We configure the DACs in one-shot mode so that they only look at the first SYSREF edge after we arm them.
+  - phase detector: the DACs can report whether they have "realigned" their synchronisation state due to a SYSREF edge occurring out of phase with the DAC's internal counter. By monitoring this while sweeping the SYSREF delay we can determine where the edges of the DAC clock are relative to SYSREF (each time SYSREF moves from one DAC clock edge to another the DAC reports a realignment). We configure the DACs in one-shot mode so that they only look at the first SYSREF edge after we arm them.
   - delay control: HMC7043 "fine" delay
   - We assume that the DAC SYSREF traces are length-matched so only one delay value is needed, and we use DAC-0 as calibration reference.
   - to ensure reproducibility between power cycles, the optimal phase is saved into/loaded from the configuration EEPROM.
