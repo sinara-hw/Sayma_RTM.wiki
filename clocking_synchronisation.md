@@ -4,8 +4,6 @@ The RTM FPGA acts as DRTIO satellite connected to the AMC. The recovered clock f
 
 The DAC clock produced by the HMC830 is distributed by an [HMC7043](https://www.analog.com/media/en/technical-documentation/data-sheets/HMC7043.pdf). This IC provides multiple clock outputs with individual phase control and optional (integer) frequency division. The HMC7043 outputs produce the clocks for each DAC, as well as various other signals used in synchronisation.
 
-To do: block diagram of the clock tree...
-
 At present the only supported clock configuration is:
 - RTIO clock: 150MHz
 - Sample rate: 600MSPS
