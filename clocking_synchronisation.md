@@ -34,7 +34,7 @@ As a result of (b), we use three phase detectors in the FPGAs (the DACs provide 
 
 We proceed as follows:
 
-1. **S/H tuning at the AMC FPAG**:
+1. **S/H tuning at the AMC FPGA**:
   - alignment: defined as the condition where the AMC SERDES does not report any S/H errors
   - firmware implementation: `jdcg::jesd204sync::sysref_auto_rtio_align` (called from `jdcg::jesd204sync::sysref_auto_align`)
   - delay control: coarse delay
