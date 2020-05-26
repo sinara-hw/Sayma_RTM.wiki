@@ -1,8 +1,13 @@
-Sayma is a high-performance Smart Arbitrary Waveform Generator providing 8 channels of [AD9154](https://www.analog.com/en/products/ad9154.html) 16-bit DACs running at up to 1.2GSPS (2.4GHz max DAC clock with 2x interpolation). It is part of the [Sinara](https://github.com/sinara-hw) family of [ARTIQ](https://github.com/m-labs/artiq) hardware originally designed for use in AMO/quantum physics.
+Sayma is a high-performance Smart Arbitrary Waveform Generator providing 8 channels of 16-bit high-speed DACs. It is part of the [Sinara](https://github.com/sinara-hw) family of [ARTIQ](https://github.com/m-labs/artiq) hardware originally designed for use in AMO/quantum physics.
 
-Sayma consists of a MicroTCA (uTCA) [AMC](https://github.com/sinara-hw/sayma_amc) providing the high-speed digital logic and a [RTM](https://github.com/sinara-hw/sayma_rtm) holding the data converters and analog front ends. For maximum flexibility, the analog front ends (including optional ADCs) are provided by a pair of plug-in mezzanines (FMC form factor), such as [BaseMod](https://github.com/sinara-hw/BaseMod), each providing 4 DAC channels.
+Sayma consists of several PCBs housed in a MicroTCA (uTCA) rack. 
+* The [Sayma AMC](https://github.com/sinara-hw/sayma_amc) PCB houses high-speed digital logic (eg FPGA, SDRAM).
+* The [Sayma RTM](https://github.com/sinara-hw/sayma_rtm) PCB houses data converters (DACs). The analog signal path for the DACs are housed on two Analog Front End (AFE) daughter card PCBs. 
+* The AFE daughter cards have an FMC form factor and feature a large number of parallel digital IO lines that can, optionally, support synchronous ADCs. The default AFE PCB is [BaseMod](https://github.com/sinara-hw/BaseMod). 
 
-When used with [BaseMod](https://github.com/sinara-hw/BaseMod), Sayma provides 8 channels of phase-coherent RF between 10MHz-400MHz, as well as 8 analog inputs ([LTC2324-16](https://www.analog.com/en/products/ltc2324-16.html) 16-bit, 5MSPS) used, for example, for intensity of phase stabilization. The [MixMod](https://github.com/sinara-hw/MixMod) upconverting mezzanine is also in development for microwave applications.
+The Sayma RTM DACs are [AD9154](https://www.analog.com/en/products/ad9154.html). These DAC chips support sample rates up to 1.2 GSPS with a DAC clock of up to 2.4 GHz (2x interpolation). Operational of the AD9154 DACs in the context of Sayma (eg sample rate) depend on how the system's Smart Arbitrary  is configured. 
+
+Each BaseMod PCB provides 4 channels of phase-coherent RF as well as 4 analog inputs ([LTC2324-16](https://www.analog.com/en/products/ltc2324-16.html) 16-bit, up to 5 MS/s). The [MixMod](https://github.com/sinara-hw/MixMod) is another AFE in development for microwave up-conversion applications.
 
 Syama is currently in v2.0 prototyping. It can be ordered from [Creotech](mailto:sales@creotech.pl). The schematics are [here](https://github.com/sinara-hw/sayma_amc/releases) for the AMC and [here](https://github.com/sinara-hw/sayma_rtm/releases) for the RTM.
 
