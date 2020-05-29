@@ -19,6 +19,8 @@ Sayma is flashed as usual using `artiq_flash`. Only the AMC FPGA needs to be fla
 
 ### Basic connections
 
+The DIP switches on Sayma AMC (located at the edge of the board just above the FPGA) must be set to 0110 (i.e. the middle two set to "on" the outer two set to "off") to ensure correct boot.
+
 To use Sayma in an R9 chassis ... TO DO
 
 For debugging, it's often useful to operate Sayma on a bench. In this case:
