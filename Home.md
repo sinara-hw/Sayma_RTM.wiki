@@ -1,5 +1,7 @@
 Sayma is a high-performance Smart Arbitrary Waveform Generator providing 8 channels of 16-bit high-speed DACs. It is part of the [Sinara](https://github.com/sinara-hw) family of [ARTIQ](https://github.com/m-labs/artiq) hardware originally designed for use in AMO/quantum physics.
 
+Documentation is [here](https://sayma-metlino-documentation.readthedocs.io/en/latest/wiki_sayma.html).
+
 Sayma consists of several PCBs housed in a MicroTCA (uTCA) rack. 
 * The [Sayma AMC](https://github.com/sinara-hw/sayma_amc) PCB houses high-speed digital logic (eg main FPGA, SDRAM).
 * The [Sayma RTM](https://github.com/sinara-hw/sayma_rtm) PCB houses data converters (DACs) and an auxiliary FPGA. The analog signal path for the DACs are housed on two Analog Front End (AFE) daughter card PCBs. 
